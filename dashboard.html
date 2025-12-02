@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>TruckTracker Dashboard</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <style>
+        body { margin: 0; font-family: Arial; }
+        #map { height: 80vh; width: 100%; }
+        #info { padding: 10px; background: #f8f8f8; }
+    </style>
+</head>
+
+<body>
+<h2 style="margin-left:10px;">🚚 TruckTracker Dashboard</h2>
+
+<div id="map"></div>
+
+<div id="info">
+    <b>Vel:</b> <span id="speed"></span> km/h —
+    <b>Sats:</b> <span id="sats"></span> —
+    <b>HDOP:</b> <span id="hdop"></span> —
+    <b>Alt:</b> <span id="alt"></span> m —
+    <b>Time:</b> <span id="timestamp"></span>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8000/last";
+
+const map = L.map('map').setView([-22.25, -45.70], 17);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+let marker = L.marker([-22.25, -45.70]).addTo(map);
+let route = L.polyline([], {color:"blue"}).addTo(map);
+
+async function update() {
+    try {
+        const data = await (await fetch(API)).json();
+        if (!data) return;
+
+        marker.setLatLng([data.lat, data.lon]);
+        route.addLatLng([data.lat, data.lon]);
+
+        speed.textContent = data.speed_kmh.toFixed(2);
+        sats.textContent = data.sats;
+        hdop.textContent = data.hdop;
+        alt.textContent = data.alt;
+        timestamp.textContent = data.timestamp;
+
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+setInterval(update, 120000);
+update();
+</script>
+
+</body>
+</html>
