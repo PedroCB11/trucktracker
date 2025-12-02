@@ -1,0 +1,77 @@
+-----------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------
+VERIFICAR MOSQUITTO
+
+systemctl status mosquitto
+
+[OUTPUT] >>
+
+● mosquitto.service - Mosquitto MQTT v3.1/v3.1.1 Broker
+     Loaded: loaded (/lib/systemd/system/mosquitto.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2025-12-01 22:53:19 -03; 2h 34min ago
+       Docs: man:mosquitto.conf(5)
+             man:mosquitto(8)
+   Main PID: 1818 (mosquitto)
+      Tasks: 3 (limit: 9353)
+     Memory: 1.9M
+        CPU: 4.984s
+     CGroup: /system.slice/mosquitto.service
+             └─1818 /usr/sbin/mosquitto -c /etc/mosquitto/mosquitto.conf
+
+Dec 01 22:53:19 CapDellG15 systemd[1]: Starting Mosquitto MQTT v3.1/v3.1.1 Broker...
+Dec 01 22:53:19 CapDellG15 mosquitto[1818]: [11313.613569]~DLT~ 1818~INFO     ~FIFO /tmp/dlt cannot be open>
+Dec 01 22:53:19 CapDellG15 systemd[1]: Started Mosquitto MQTT v3.1/v3.1.1 Broker.
+
+-----------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------
+
+sudo systemctl restart mosquitto
+
+-----------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------
+!!!!!!!!!!!!PowerShell admin!!!!!!!!!!!!!!
+-----------------------------------------------------------------------------------------------------------------------
+PASSO 2 — Criar o túnel Windows → WSL2
+
+No PowerShell como administrador:
+
+netsh interface portproxy add v4tov4 `
+    listenport=1883 listenaddress=0.0.0.0 `
+    connectport=1883 connectaddress=172.28.4.67
+
+-----------------------------------------------------------------------------------------------------------------------
+
+PASSO 3 — Confirmar que o túnel foi criado
+
+netsh interface portproxy show all
+
+Deve aparecer:
+
+0.0.0.0:1883 -> 172.28.4.67:1883
+-----------------------------------------------------------------------------------------------------------------------
+
+PASSO 4 — Abrir o firewall do Windows para porta 1883
+
+netsh advfirewall firewall add rule name="MQTT WSL2" `
+    dir=in action=allow protocol=TCP localport=1883
+
+-----------------------------------------------------------------------------------------------------------------------
+
+ATIVAR E RODAR PROJETO NA VENV
+
+PATH:
+PS C:\Users\pbres\OneDrive\Desktop\INATEL\C115\trucktracker>
+
+ATIVAR VENV NO TERMINAL
+venv\Scripts\activate
+
+[OUTPUT]
+(venv) PS C:\Users\pbres\OneDrive\Desktop\INATEL\C115\trucktracker> 
+
+RODAR PROJETO:
+
+PATH
+(venv) PS C:\Users\pbres\OneDrive\Desktop\INATEL\C115\trucktracker> 
+
+python .\app.py      
+
